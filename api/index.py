@@ -1,6 +1,6 @@
 import os, json, urllib.request
 from http.server import BaseHTTPRequestHandler
-TOKEN = os.environ.get("BOT_TOKEN")
+TOKEN = "9196950636:AAHCHEWnqgook4lZuhdBPSdnney4XcC1PWI"
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
