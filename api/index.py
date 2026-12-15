@@ -1,4 +1,4 @@
-import os, json, urllib.request, subprocess, glob
+import os, json, urllib.request, subprocess, glob, sys
 from http.server import BaseHTTPRequestHandler
 TOKEN = "9196950636:AAHCHEWnqgook4lZuhdBPSdnney4XcC1PWI"
 def send_msg(chat_id, text):
@@ -30,12 +30,16 @@ class handler(BaseHTTPRequestHandler):
             text = msg.get("text", "")
             if chat_id and text:
                 if text == "/start":
-                    send_msg(chat_id, "👋 اهلا فيك في بوت طارق - اليمن 🇾🇪\n\n🔥 بوت تحميل من كل البرامج\n✅ تيك توك - بدون علامة مائية\n✅ انستقرام - ريلز\n✅ فيسبوك - يوتيوب - تويتر\n\n👇 ارسل الرابط الآن")
+                    send_msg(chat_id, "👋 اهلا فيك في بوت طارق - اليمن 🇾🇪\n\n🔥 بوت تحميل من كل البرامج\n✅ تيك توك - انستقرام - فيسبوك - يوتيوب\n\n👇 ارسل الرابط الآن")
                 elif text.startswith("http"):
                     send_msg(chat_id, "⏳ جاري التحميل... انتظر شوية 🔥")
                     try:
+                        for f in glob.glob("/tmp/video.*"):
+                            try: os.remove(f)
+                            except: pass
                         out = "/tmp/video.%(ext)s"
-                        subprocess.run(["yt-dlp", "-f", "best", "-o", out, text], timeout=90, capture_output=True)
+                        cmd = [sys.executable, "-m", "yt_dlp", "-f", "mp4[height<=480]/best[height<=480]/best", "-o", out, text]
+                        subprocess.run(cmd, timeout=55, capture_output=True)
                         files = glob.glob("/tmp/video.*")
                         if files:
                             send_video(chat_id, files[0], "تم التحميل ✅ بوت طارق")
@@ -43,7 +47,7 @@ class handler(BaseHTTPRequestHandler):
                                 try: os.remove(f)
                                 except: pass
                         else:
-                            send_msg(chat_id, "❌ ما قدرت احمل، جرب رابط ثاني - تأكد ان الفيديو عام")
+                            send_msg(chat_id, "❌ ما قدرت احمل، جرب رابط تيك توك صغير")
                     except Exception as e:
                         send_msg(chat_id, "❌ حصل خطأ، جرب رابط ثاني")
                 else:
