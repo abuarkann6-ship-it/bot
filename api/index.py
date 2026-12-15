@@ -15,6 +15,24 @@ def send_file(chat_id, path, caption):
     body += f'--{boundary}\r\nContent-Disposition: form-data; name="video"; filename="video.mp4"\r\nContent-Type: video/mp4\r\n\r\n'.encode() + file_data + f'\r\n--{boundary}--\r\n'.encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/sendVideo", data=body, headers={'Content-Type': f'multipart/form-data; boundary={boundary}'})
     urllib.request.urlopen(req, timeout=60)
+def get_video_url(text):
+    apis = [
+        "https://www.tikwm.com/api/?url=" + urllib.parse.quote(text),
+        "https://api.tikwm.com/api/?url=" + urllib.parse.quote(text),
+        "https://tikwm.com/api/?url=" + urllib.parse.quote(text),
+    ]
+    for api in apis:
+        try:
+            req = urllib.request.Request(api, headers={'User-Agent':'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                j = json.loads(r.read())
+            d = j.get("data", {})
+            u = d.get("play") or d.get("wmplay") or d.get("hdplay")
+            if u:
+                return u
+        except:
+            continue
+    return None
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200); self.send_header('Content-type','application/json'); self.end_headers()
@@ -33,12 +51,7 @@ class handler(BaseHTTPRequestHandler):
                 elif "tiktok" in text:
                     send_msg(chat_id, "⏳ جاري التحميل... انتظر شوية 🔥")
                     try:
-                        api = "https://api.tikwm.com/api/?url=" + urllib.parse.quote(text)
-                        req = urllib.request.Request(api, headers={'User-Agent':'Mozilla/5.0'})
-                        with urllib.request.urlopen(req, timeout=30) as r:
-                            j = json.loads(r.read())
-                        data = j.get("data", {})
-                        video_url = data.get("play") or data.get("wmplay") or data.get("hdplay")
+                        video_url = get_video_url(text)
                         if video_url:
                             req2 = urllib.request.Request(video_url, headers={'User-Agent':'Mozilla/5.0', 'Referer':'https://www.tiktok.com/'})
                             with urllib.request.urlopen(req2, timeout=50) as r2:
@@ -47,9 +60,9 @@ class handler(BaseHTTPRequestHandler):
                             try: os.remove("/tmp/video.mp4")
                             except: pass
                         else:
-                            send_msg(chat_id, "❌ الرابط مو صحيح، ارسل رابط فيديو تيك توك حقيقي من تطبيق تيك توك نفسه")
+                            send_msg(chat_id, "❌ السيرفر مشغول، جرب بعد دقيقة")
                     except Exception as e:
-                        send_msg(chat_id, "❌ حصل خطأ، جرب رابط ثاني من تيك توك")
+                        send_msg(chat_id, "❌ حصل خطأ، جرب بعد شوية")
                 elif text.startswith("http"):
                     send_msg(chat_id, "حاليا البوت يدعم تيك توك فقط ✅\nارسل رابط تيك توك 👇")
                 else:
