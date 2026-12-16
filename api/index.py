@@ -1,7 +1,6 @@
 import json, urllib.request, urllib.parse, uuid
 from http.server import BaseHTTPRequestHandler
-TOKEN = "9196950636:AAFhQCFSXR7dCeUjtwKVj6LfNLLpTqw8jLA
-
+TOKEN='9196950636:AAGNKckSfFBhluxgRYoMExMAbHecUNaO-o'
 def send_msg(chat_id, text):
     try:
         data = json.dumps({"chat_id": chat_id, "text": text}).encode()
