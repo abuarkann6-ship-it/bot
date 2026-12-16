@@ -1,6 +1,6 @@
 import json, urllib.request, urllib.parse, uuid
 from http.server import BaseHTTPRequestHandler
-TOKEN = "TOKEN_HERE"
+TOKEN = "9196950636:AAFhQCFSXR7dCeUjtwKVj6LfNLLpTqw8jLA
 
 def send_msg(chat_id, text):
     try:
